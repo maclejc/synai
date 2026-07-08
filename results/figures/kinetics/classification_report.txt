@@ -1,0 +1,9 @@
+              precision    recall  f1-score   support
+
+         Lag       0.98      0.94      0.96      1133
+      Growth       0.84      0.99      0.91      2913
+     Plateau       1.00      0.96      0.98     12729
+
+    accuracy                           0.97     16775
+   macro avg       0.94      0.97      0.95     16775
+weighted avg       0.97      0.97      0.97     16775

@@ -1,0 +1,226 @@
+# α- 突触核蛋白聚集抑制剂筛选系统全局配置
+
+# 随机种子配置，用于可重复性实验
+seed: 42
+
+# 数据路径配置
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  external_dir: "data/external"
+  alpha_syn_uniprot: "P37840"
+  alpha_syn_chembl: "CHEMBL6152"
+
+# 数据预处理配置
+preprocessing:
+  activity_threshold: 6.0  # pChEMBL value threshold (IC50 <= 1 μM)
+  bbb_threshold: 0.5       # 血脑屏障分级判定阈值
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+  n_folds: 5              # 用于交叉验证
+  smiles_augmentation: False  # 用于数据增强的 SMILES 枚举
+
+# 分子图特征
+graph:
+  node_dim: 65   # 原子特征维度
+  edge_dim: 10   # 键特征维度
+  max_atoms: 100  # 过滤包含超过 100 个原子的分子
+  min_atoms: 3    # 过滤包含少于 3 的分子
+
+# 蛋白序列特征
+protein:
+  sequence: "MDVFMKGLSKAKEGVVAAAEKTKQGVAEAAGKTKEGVLYVGSKTKEGVVHGVATVAEKTKEQASHLGGAVFSGPQGGIRLQPASTAKTKQGVTEAVAEAAGKTKEGVLYVGSKTREGVVQGVASVAEKTKEQASHLGGAVFSGAGNIAAATGLVKREEFPTDLKPEEVAQEAAEEPLIEPLMEPEGESYEDPPQEGILEDMPVDPDNEAYEMPSEEGYQDYEPEA"
+  pdb_path: "data/raw/alphafold/alpha_syn_af2.pdb"
+  pae_path: "data/raw/alphafold/alpha_syn_pae.json"
+  protbert_model: "Rostlab/prot_bert"
+
+# 基线模型 (M-GAT-GraphSAGE)
+baseline:
+  hidden_dim: 256
+  num_heads: 4
+  dropout: 0.3
+  num_gat_layers: 3
+  num_sage_layers: 3
+
+# 多模态融合 (创新)
+multimodal:
+  seq_branch_dim: 256
+  conf_branch_dim: 128
+  phys_branch_dim: 64
+  protein_encoder_dim: 256  # 蛋白编码器输出维度
+  hidden_dim: 256           # 分类器隐藏维度
+  dropout: 0.3
+  num_attention_heads: 4
+  freeze_protbert_layers: 10  # 冻结 ProtBERT 前缀 N 层 ProtBERT
+
+# 多模态训练 训练配置
+multimodal_training:
+  epochs: 100
+  learning_rate: 0.0005
+  weight_decay: 0.0001
+  focal_gamma: 2.0
+  focal_alpha: 0.75
+  early_stopping_patience: 20
+
+# BBB Predictor (创新)
+bbb:
+  hidden_dim: 256
+  num_heads: 4
+  dropout: 0.2
+  num_layers: 3
+
+# CGAN (创新)
+cgan:
+  latent_dim: 128
+  condition_dim: 2
+  fingerprint_dim: 2048
+  # 缩小生成器容量, 与 D 的 [1024,512,256] 平衡 (原 [512,1024,2048] = 82MB 过大)
+  generator_hidden: [256, 512, 1024]
+  discriminator_hidden: [1024, 512, 256]
+  batch_size: 64
+  epochs: 200
+  g_lr: 0.0001
+  d_lr: 0.0004
+  beta1: 0.5
+  beta2: 0.999
+  lambda_gp: 10.0
+  n_critic: 2
+  # 抗模式坍缩: 强制生成指纹 bit 密度接近真实 ECFP4 (v2: λ=0.1 不足 → v3: λ=1.0)
+  sparsity_lambda: 1.0
+  sparsity_target: 0.20
+
+# 损失函数
+loss:
+  focal_gamma: 2.0
+  focal_alpha: 0.75
+  adversarial_alpha: 1.0   # 活动损失权重
+  adversarial_beta: 0.5    # BBB损失权重
+  adversarial_gamma: 0.5   # 约束惩罚权重
+  wgan_lambda_gp: 10.0     # 碯度惩罚系数
+  activity_prob_threshold: 0.5  # 联合优化中"高活性"的预测概率阈值
+  bbb_prob_threshold: 0.5       # 联合优化中"BBB达标"的预测概率阈值
+
+# 训练超参数
+training:
+  batch_size: 128
+  max_epochs: 100
+  learning_rate: 0.001
+  weight_decay: 0.00001
+  scheduler: "cosine"       # cosine, step, or plateau
+  scheduler_t_max: 50
+  early_stopping_patience: 15
+  gradient_clip: 1.0
+
+# BBB 训练配置
+bbb_training:
+  epochs: 100
+  learning_rate: 0.0005
+  weight_decay: 0.0001
+  cls_weight: 0.6          # 分类损失权重
+  reg_weight: 0.4          # 回归损失权重
+  early_stopping_patience: 20
+
+# 全模型训练 (多阶段)
+full_training:
+  stage1_epochs: 50        # 冻结 ProtBERT    
+  stage1_lr: 0.001
+  stage2_epochs: 100       # 细微调
+  stage2_lr: 0.0001
+  stage2_protbert_lr: 0.00001  # 差分学习率
+  warmup_epochs: 5
+
+# CGAN 训练配置
+cgan_training:
+  epochs: 200
+  batch_size: 64
+  lr_g: 0.0001
+  lr_d: 0.0004
+  n_critic: 5              # Train discriminator n times per generator update
+  beta1: 0.5
+  beta2: 0.999
+
+# 评估指标
+evaluation:
+  metrics: ["AUROC", "AUPRC", "EF@1%", "EF@5%", "EF@10%", "BEDROC", "CCC"]
+  bedroc_alpha: 20.0
+  bootstrap_samples: 1000
+  confidence_interval: 0.95
+
+# 解释性
+explainability:
+  method: "GNNExplainer"
+  explainer_epochs: 200
+  top_k_subgraphs: 5
+  top_n_compounds: 100     # Explain top-N active compounds
+
+# 超参数搜索配置 (Optuna)
+optuna:
+  n_trials: 50
+  direction: "maximize"
+  metric: "val_auroc"
+  search_space:
+    hidden_dim: [128, 256, 512]
+    num_heads: [2, 4, 8]
+    dropout: [0.1, 0.2, 0.3, 0.5]
+    learning_rate: [0.0001, 0.001]
+    focal_gamma: [1.0, 2.0, 3.0]
+    adversarial_alpha: [0.5, 1.0, 2.0]
+    adversarial_beta: [0.1, 0.5, 1.0]
+    adversarial_gamma: [0.1, 0.5, 1.0]
+
+# 硬件配置
+device: "cuda"  # cuda or cpu
+num_workers: 4
+pin_memory: True
+
+# 日志和检查点配置
+logging:
+  log_dir: "results/logs"
+  checkpoint_dir: "results/checkpoints"
+  figure_dir: "results/figures"
+  table_dir: "results/tables"
+  max_checkpoints: 3
+  log_interval: 10  # Log every N batches
+
+# 可重复性配置
+reproducibility:
+  deterministic: True
+  benchmark: False
+
+# 蛋白质聚集动力学相分类器配置
+kinetics:
+  # 特征归一化常数（基于实验数据观测的最大值，train/visualize 共用）
+  normalization:
+    asyn_max_uM: 40.0        # α-synuclein 最高浓度（μM）
+    dmps_max_uM: 500.0       # DMPS 最高浓度（μM）
+    ratio_max: 6.67          # 浓度比最大值
+    time_max_hours: 216.45   # 最长观测时间点（小时）
+
+  # PhaseClassifier 模型架构
+  model:
+    hidden_dim: 128
+    dropout: 0.3
+
+  # 训练超参数
+  training:
+    epochs: 50
+    learning_rate: 0.001
+    batch_size: 256
+    num_workers: 4
+    train_split: 0.8         # 训练集占比（剩余为测试集）
+
+  # 损失函数
+  loss:
+    class_weights: [1.0, 2.5, 1.0]  # [lag, growth, plateau] 增长期权重更高
+    reg_lambda: 0.3                  # 回归损失权重（平衡分类与回归任务）
+
+  # 欠采样策略（平衡三阶段样本数，仅训练集启用）
+  subsample:
+    enabled: true
+    threshold: 200              # 单曲线样本数超过此值才欠采样
+    counts:                     # 各阶段采样上限
+      lag: 50
+      growth: 100
+      plateau: 50
+

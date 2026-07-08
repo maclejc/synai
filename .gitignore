@@ -1,0 +1,47 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Data files (too large for GitHub)
+data/raw/
+data/processed/
+all_data.xlsx
+
+# Results (checkpoints, predictions, logs)
+results/checkpoints/*.pt
+results/predictions/
+results/logs/
+results/_app_test.log
+results/attention_weights_real.npz
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.pdf
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Backup files
+*.bak
+.~*
+
+# Temporary files
+*.tmp

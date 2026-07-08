@@ -1,0 +1,48 @@
+================================================================================
+Statistical Comparison Report
+================================================================================
+
+1. Metric Estimates with 95% Confidence Intervals
+--------------------------------------------------------------------------------
+
+Baseline:
+  AUROC: 0.8129 (Bootstrap: 0.8132)
+  95% CI: [0.6814, 0.9253] (width: 0.2438)
+
+Multi-Modal:
+  AUROC: 0.8636 (Bootstrap: 0.8632)
+  95% CI: [0.7413, 0.9618] (width: 0.2206)
+
+Baseline+BBB:
+  AUROC: 0.8269 (Bootstrap: 0.8260)
+  95% CI: [0.6915, 0.9391] (width: 0.2477)
+
+Multi-Modal+BBB:
+  AUROC: 0.8829 (Bootstrap: 0.8820)
+  95% CI: [0.7657, 0.9659] (width: 0.2001)
+
+
+2. Pairwise Comparisons (DeLong Test)
+--------------------------------------------------------------------------------
+
+Multi-Modal vs Baseline:
+  Difference: +0.0507
+  Z-statistic: 0.602
+  P-value: 0.5473 ns
+  Bonferroni corrected: ns
+
+Baseline+BBB vs Baseline:
+  Difference: +0.0140
+  Z-statistic: 0.156
+  P-value: 0.8763 ns
+  Bonferroni corrected: ns
+
+Multi-Modal+BBB vs Baseline:
+  Difference: +0.0699
+  Z-statistic: 0.863
+  P-value: 0.3884 ns
+  Bonferroni corrected: ns
+
+================================================================================
+Significance codes: *** p<0.05, ns not significant
+================================================================================

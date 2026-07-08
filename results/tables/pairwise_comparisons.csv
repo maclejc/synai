@@ -1,0 +1,4 @@
+Model_1,Model_2,Difference,Z_Statistic,P_Value,Significant,Bonferroni_Corrected
+Multi-Modal,Baseline,-0.009375000000000022,-0.09359075156274305,0.9254342565503169,False,False
+Baseline+BBB,Baseline,0.0,0.0,1.0,False,False
+Multi-Modal+BBB,Baseline,0.03749999999999998,0.40291339453239255,0.6870119372316186,False,False
